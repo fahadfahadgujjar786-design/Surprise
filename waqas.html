@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday 💖</title>
+  <link rel="stylesheet" href="waqas.css" />
+</head>
+<body>
+  <button id="startBtn">Start Surprise 💖</button>
+
+  <div class="heart" id="heart"></div>
+
+  <img src="./WhatsApp Image 2025-10-20 at 12.21.58 PM.jpeg" alt="photo" class="photo" id="photo" />
+
+  <div class="text" id="text">
+    🎉 Happy Birthday!  
+    <div class="subtext">💫 Wishing you endless joy & blessings 💕</div>
+  </div>
+
+  <canvas id="fireworks"></canvas>
+
+  <audio id="song" src="happy.mp3"></audio>
+
+  <script>
+    const startBtn = document.getElementById("startBtn");
+    const heart = document.getElementById("heart");
+    const photo = document.getElementById("photo");
+    const text = document.getElementById("text");
+    const song = document.getElementById("song");
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+
+    let fireworksActive = false;
+    let particles = [];
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    startBtn.addEventListener("click", () => {
+      startBtn.style.display = "none";
+      heart.style.display = "block";
+
+      setTimeout(() => {
+        heart.classList.add("open");
+      }, 2000);
+
+      setTimeout(() => {
+        photo.style.display = "block";
+      }, 3000);
+
+      setTimeout(() => {
+        text.style.display = "block";
+      }, 4200);
+
+      song.play();
+
+      setTimeout(() => {
+        document.body.classList.add("dark-bg");
+        fireworksActive = true;
+        startFireworks();
+      }, 5200);
+
+      setTimeout(() => {
+        fireworksActive = false;
+        document.body.classList.remove("dark-bg");
+      }, 11000);
+    });
+
+    // Fireworks effect
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.radius = random(1, 3);
+        this.angle = random(0, 2 * Math.PI);
+        this.speed = random(2, 8);
+        this.alpha = 1;
+        this.decay = random(0.015, 0.03);
+      }
+      update() {
+        this.x += Math.cos(this.angle) * this.speed;
+        this.y += Math.sin(this.angle) * this.speed + 0.5;
+        this.alpha -= this.decay;
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function createFirework(x, y) {
+      const colors = ["#ff004c", "#ffb300", "#3cff00", "#00cfff", "#e600ff"];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 50; i++) {
+        particles.push(new Particle(x, y, color));
+      }
+    }
+
+    function animate() {
+      if (fireworksActive) {
+        ctx.fillStyle = "rgba(0,0,0,0.2)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (Math.random() < 0.05) {
+          createFirework(random(100, canvas.width - 100), random(50, canvas.height / 2));
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.update();
+          p.draw();
+          if (p.alpha <= 0) particles.splice(i, 1);
+        }
+        requestAnimationFrame(animate);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function startFireworks() {
+      animate();
+    }
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
